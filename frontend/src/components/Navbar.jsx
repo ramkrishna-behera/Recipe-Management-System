@@ -1,18 +1,32 @@
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 
 const Navbar = () => {
+    const navigate = useNavigate();
+
+    const isLoggedIn = !!localStorage.getItem("token");
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        navigate("/login");
+    };
+    const user = JSON.parse(localStorage.getItem("user"));
+
     return (
         <nav className="w-full border-b bg-white px-6 py-4 flex items-center justify-between">
             {/* Logo */}
             <Link to="/" className="text-xl font-bold">
-                🍽️ RecipeApp
+                🍽️ Recipe-App
             </Link>
 
-            {/* Desktop Links */}
-            <div className="hidden md:flex items-center gap-6">
+            {/* Navigation Links */}
+            <div className="flex items-center gap-6">
                 <Link to="/" className="text-gray-700 hover:text-black">
                     Home
                 </Link>
@@ -21,50 +35,38 @@ const Navbar = () => {
                 </Link>
             </div>
 
-            {/* Desktop Auth Buttons */}
-            <div className="hidden md:flex items-center gap-3">
-                <Link to="/login">
-                    <Button variant="outline">Login</Button>
-                </Link>
-                <Link to="/signup">
-                    <Button>Sign Up</Button>
-                </Link>
-            </div>
+            {/* Auth Section */}
+            <div className="relative">
+                {isLoggedIn ? (
+                    <>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline">
+                                    {user?.name || "Profile"}
+                                </Button>
+                            </DropdownMenuTrigger>
 
-            {/* Mobile Menu */}
-            <div className="md:hidden">
-                <Sheet>
-                    <SheetTrigger asChild>
-                        <Button variant="outline" size="icon">
-                            <Menu className="h-5 w-5" />
-                        </Button>
-                    </SheetTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                    <Link to="/profile">Profile</Link>
+                                </DropdownMenuItem>
 
-                    <SheetContent side="right" className="p-6">
-                        <div className="flex flex-col gap-4">
-                            <Link to="/" className="text-lg">
-                                Home
-                            </Link>
-                            <Link to="/about" className="text-lg">
-                                About
-                            </Link>
-
-                            <div className="mt-4 flex flex-col gap-2">
-                                <Link to="/login">
-                                    <Button
-                                        variant="outline"
-                                        className="w-full"
-                                    >
-                                        Login
-                                    </Button>
-                                </Link>
-                                <Link to="/signup">
-                                    <Button className="w-full">Sign Up</Button>
-                                </Link>
-                            </div>
-                        </div>
-                    </SheetContent>
-                </Sheet>
+                                <DropdownMenuItem onClick={handleLogout}>
+                                    Logout
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </>
+                ) : (
+                    <div className="flex gap-3">
+                        <Link to="/login">
+                            <Button variant="outline">Login</Button>
+                        </Link>
+                        <Link to="/signup">
+                            <Button>Sign Up</Button>
+                        </Link>
+                    </div>
+                )}
             </div>
         </nav>
     );

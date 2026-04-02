@@ -14,6 +14,7 @@ app.use(cors());
 
 // Routes
 app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/user", require("./routes/userRoutes"));
 
 // Test route
 app.get("/", (req, res) => {
