@@ -6,6 +6,8 @@ import About from "./pages/About";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Profile from "./pages/Profile";
+import Recipes from "./pages/Recipes";
+import RecipeDetails from "./pages/RecipeDetails";
 
 const App = () => {
     return (
@@ -19,6 +21,8 @@ const App = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/recipes" element={<Recipes />} />
+                    <Route path="/recipes/:id" element={<RecipeDetails />} />
                 </Routes>
             </div>
         </BrowserRouter>
