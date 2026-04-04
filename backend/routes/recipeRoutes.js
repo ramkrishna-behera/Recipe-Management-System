@@ -1,19 +1,22 @@
 const express = require("express");
 const router = express.Router();
 
-const recipeController = require("../controllers/recipeController");
 const protect = require("../middleware/authMiddleware");
+const { apiLimiter } = require("../middleware/rateLimiter");
 
-// SEARCH
-router.get("/search", recipeController.searchRecipes);
+const {
+    searchRecipes,
+    getRecipeDetails,
+    getPersonalizedRecipes,
+} = require("../controllers/recipeController");
 
-// ADD REVIEW
-router.post("/:id/review", protect, recipeController.addReview);
+// Public search
+router.get("/search", apiLimiter, searchRecipes);
 
-// PERSONALIZED RECOMMENDATIONS
-router.get("/personalized", protect, recipeController.getPersonalizedRecipes);
+// Single recipe
+router.get("/:id", apiLimiter, getRecipeDetails);
 
-// GET SINGLE (must be last)
-router.get("/:id", recipeController.getRecipeDetails);
+// Personalized (requires login)
+router.get("/personalized", protect, apiLimiter, getPersonalizedRecipes);
 
 module.exports = router;

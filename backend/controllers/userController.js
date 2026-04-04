@@ -1,30 +1,14 @@
 const User = require("../models/User");
 
-// GET PROFILE
+// Get Profile
 exports.getProfile = async (req, res) => {
-    try {
-        console.log("👉 REQ.USER:", req.user);
-        console.log("👉 USER ID:", req.user?.id);
-
-        const user = await User.findById(req.user.id).select("-password");
-
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        res.json(user);
-    } catch (error) {
-        console.error("❌ PROFILE ERROR:", error.message);
-        res.status(500).json({ message: "Server error" });
-        console.error(" ERROR:", error);
-    }
+    res.json(req.user);
 };
 
-// UPDATE PROFILE
+// Update Profile
 exports.updateProfile = async (req, res) => {
     try {
-        console.log("REQ.USER-UPDATE:", req.user);
-        const user = await User.findById(req.user.id);
+        const user = await User.findById(req.user._id);
 
         if (!user) {
             return res.status(404).json({ message: "User not found" });
@@ -44,6 +28,5 @@ exports.updateProfile = async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({ message: "Server error" });
-        console.error(" ERROR:", error);
     }
 };

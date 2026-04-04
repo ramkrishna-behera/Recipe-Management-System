@@ -27,19 +27,19 @@ const userSchema = new mongoose.Schema(
                 "https://st3.depositphotos.com/11742109/36001/v/450/depositphotos_360013274-stock-illustration-anonymous-gender-neutral-face-avatar.jpg",
         },
 
-        // personalization dietary preferences, allergies, skill level, ingredient preferences
-        dietaryPreferences: [{ type: String }],
-        allergies: [{ type: String }],
+        dietaryPreferences: [String],
+        allergies: [String],
+
         skillLevel: {
             type: String,
             enum: ["beginner", "intermediate", "expert"],
+            default: "beginner",
         },
-        ingredientPreferences: [{ type: String }],
-        avoidIngredients: [{ type: String }],
+
+        ingredientPreferences: [String],
+        avoidIngredients: [String],
     },
-    {
-        timestamps: true,
-    },
+    { timestamps: true },
 );
 
 module.exports = mongoose.model("User", userSchema);
