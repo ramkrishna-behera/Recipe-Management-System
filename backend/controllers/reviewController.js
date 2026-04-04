@@ -4,6 +4,12 @@ const Review = require("../models/Review");
 exports.addReview = async (req, res) => {
     try {
         const recipeId = Number(req.params.id);
+
+        // Validate recipeId
+        if (isNaN(recipeId)) {
+            return res.status(400).json({ message: "Invalid recipe ID" });
+        }
+
         const { rating, review } = req.body;
 
         if (!rating) {
@@ -31,6 +37,8 @@ exports.addReview = async (req, res) => {
             });
         }
 
+        console.error("Add Review Error:", error.message);
+
         res.status(500).json({
             message: "Server error",
         });
@@ -41,6 +49,11 @@ exports.addReview = async (req, res) => {
 exports.getReviewsByRecipe = async (req, res) => {
     try {
         const recipeId = Number(req.params.id);
+
+        // Validate recipeId
+        if (isNaN(recipeId)) {
+            return res.status(400).json({ message: "Invalid recipe ID" });
+        }
 
         const reviews = await Review.find({ recipeId })
             .populate("user", "name avatar")
@@ -54,12 +67,81 @@ exports.getReviewsByRecipe = async (req, res) => {
 
         res.json({
             totalReviews: reviews.length,
-            averageRating: avgRating,
+            averageRating: Number(avgRating.toFixed(1)),
             reviews,
         });
     } catch (error) {
+        console.error("Get Reviews Error:", error.message);
+
         res.status(500).json({
             message: "Server error",
         });
+    }
+};
+
+// Update review
+exports.updateReview = async (req, res) => {
+    try {
+        const review = await Review.findById(req.params.id);
+
+        if (!review) {
+            return res.status(404).json({ message: "Review not found" });
+        }
+
+        // Check ownership
+        if (review.user.toString() !== req.user._id.toString()) {
+            return res.status(403).json({ message: "Not authorized" });
+        }
+
+        // Prevent empty update
+        if (req.body.rating === undefined && req.body.review === undefined) {
+            return res.status(400).json({
+                message: "Nothing to update",
+            });
+        }
+
+        // Safe update
+        if (req.body.rating !== undefined) {
+            review.rating = req.body.rating;
+        }
+
+        if (req.body.review !== undefined) {
+            review.review = req.body.review;
+        }
+
+        const updated = await review.save();
+
+        res.json({
+            message: "Review updated",
+            review: updated,
+        });
+    } catch (error) {
+        console.error("Update Review Error:", error.message);
+
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+// Delete review
+exports.deleteReview = async (req, res) => {
+    try {
+        const review = await Review.findById(req.params.id);
+
+        if (!review) {
+            return res.status(404).json({ message: "Review not found" });
+        }
+
+        // Check ownership
+        if (review.user.toString() !== req.user._id.toString()) {
+            return res.status(403).json({ message: "Not authorized" });
+        }
+
+        await review.deleteOne();
+
+        res.json({ message: "Review deleted" });
+    } catch (error) {
+        console.error("Delete Review Error:", error.message);
+
+        res.status(500).json({ message: "Server error" });
     }
 };

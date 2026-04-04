@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { getProfile, updateProfile } from "../api/user";
 
 const Profile = () => {
     const token = localStorage.getItem("token");
@@ -29,14 +29,7 @@ const Profile = () => {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const res = await axios.get(
-                    "http://localhost:5000/api/user/profile",
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    },
-                );
+                const res = await getProfile(token);
 
                 setProfile({
                     name: res.data.name || "",
@@ -85,15 +78,7 @@ const Profile = () => {
         try {
             setSaving(true);
 
-            const res = await axios.put(
-                "http://localhost:5000/api/user/profile",
-                profile,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                },
-            );
+            const res = await updateProfile(profile, token);
 
             setProfile(res.data.user);
 

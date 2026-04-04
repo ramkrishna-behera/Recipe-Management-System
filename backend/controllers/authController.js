@@ -87,6 +87,14 @@ exports.login = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 avatar: user.avatar,
+                new: true, // just for testing
+                newStorage: "Yes this is new", // just for testing
+
+                dietaryPreferences: user.dietaryPreferences,
+                allergies: user.allergies,
+                skillLevel: user.skillLevel,
+                ingredientPreferences: user.ingredientPreferences,
+                avoidIngredients: user.avoidIngredients,
             },
         });
     } catch (error) {

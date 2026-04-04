@@ -1,38 +1,34 @@
-// Build Spoonacular query params from request
+// utils/buildQuery.js
+
 exports.buildQuery = (query) => {
     const {
         q,
         cuisine,
-        diet,
-        mealType,
         maxTime,
+        diet,
         includeIngredients,
         excludeIngredients,
+        page = 1,
     } = query;
 
-    const params = {};
+    const params = {
+        query: q?.trim() || "recipe",
+        number: 10,
+        offset: (Number(page) - 1) * 10,
+    };
 
-    if (q) params.query = q;
-
+    // ✅ ONLY add if valid (IMPORTANT)
     if (cuisine) params.cuisine = cuisine;
 
-    if (diet) params.diet = diet;
+    if (maxTime) params.maxReadyTime = maxTime;
 
-    // Spoonacular uses "type" instead of mealType
-    if (mealType) params.type = mealType;
+    if (diet && diet !== "") params.diet = diet;
 
-    if (maxTime) params.maxReadyTime = Number(maxTime);
-
-    if (includeIngredients) {
+    if (includeIngredients && includeIngredients !== "")
         params.includeIngredients = includeIngredients;
-    }
 
-    if (excludeIngredients) {
+    if (excludeIngredients && excludeIngredients !== "")
         params.excludeIngredients = excludeIngredients;
-    }
-
-    // limit results
-    params.number = 20;
 
     return params;
 };

@@ -9,12 +9,20 @@ exports.searchRecipes = async (req, res) => {
     try {
         const params = buildQuery(req.query);
 
+        console.log("FINAL PARAMS TO SPOONACULAR:", params); // ✅ DEBUG
+
         const data = await fetchRecipes(params);
 
-        res.json(data.results);
+        res.json(data.results || []);
     } catch (error) {
+        console.error(
+            "Spoonacular ERROR:",
+            error.response?.data || error.message,
+        );
+
         res.status(500).json({
             message: "Failed to fetch recipes",
+            error: error.response?.data || error.message,
         });
     }
 };

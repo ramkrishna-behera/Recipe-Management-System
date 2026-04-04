@@ -1,39 +1,59 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-const Filters = ({
-    query,
-    diet,
-    time,
-    cuisine,
-    includeIngredients,
-    excludeIngredients,
-    navigate,
-}) => {
-    const [personalized, setPersonalized] = useState(false);
+const Filters = ({ filters, setFilters, personalized, setPersonalized }) => {
+    const [inputs, setInputs] = useState({
+        diet: "",
+        includeIngredients: "",
+        excludeIngredients: "",
+    });
 
-    const user = JSON.parse(localStorage.getItem("user") || "null");
+    // ✅ Add tag (URL-compatible)
+    const addTag = (field) => {
+        const value = inputs[field].trim();
+        if (!value) return;
 
-    // 🔥 Personalization logic
-    useEffect(() => {
-        if (!personalized || !user) return;
+        const updated = [...filters[field], value];
 
-        const userDiet = user.dietaryPreferences?.[0] || "";
-        const include = user.ingredientPreferences?.join(",") || "";
-        const exclude = user.avoidIngredients?.join(",") || "";
+        setFilters({
+            [field]: updated.join(","), // 🔥 IMPORTANT
+        });
 
-        navigate(
-            `/recipes?q=${query}&diet=${userDiet}&time=${time}&cuisine=${cuisine}&includeIngredients=${include}&excludeIngredients=${exclude}`,
-        );
-    }, [personalized]);
+        setInputs((prev) => ({
+            ...prev,
+            [field]: "",
+        }));
+
+        if (personalized) setPersonalized(false);
+    };
+
+    // ✅ Remove tag (URL-compatible)
+    const removeTag = (field, index) => {
+        const updated = filters[field].filter((_, i) => i !== index);
+
+        setFilters({
+            [field]: updated.join(","), // 🔥 IMPORTANT
+        });
+
+        if (personalized) setPersonalized(false);
+    };
+
+    // ✅ Handle simple fields
+    const handleChange = (field, value) => {
+        setFilters({
+            [field]: value,
+        });
+
+        if (personalized) setPersonalized(false);
+    };
 
     return (
         <div className="border p-4 rounded mb-6 space-y-4">
-            {/* 🔥 Toggle */}
+            {/* 🔥 Personalization Toggle */}
             <div className="flex justify-between items-center">
                 <p className="font-semibold">Personalized Recipes</p>
 
                 <button
-                    onClick={() => setPersonalized(!personalized)}
+                    onClick={() => setPersonalized((p) => !p)}
                     className={`px-4 py-1 rounded ${
                         personalized ? "bg-green-600 text-white" : "bg-gray-300"
                     }`}
@@ -42,52 +62,161 @@ const Filters = ({
                 </button>
             </div>
 
-            {/* Filters */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {/* Diet */}
-                <select
-                    value={diet}
-                    onChange={(e) =>
-                        navigate(
-                            `/recipes?q=${query}&diet=${e.target.value}&time=${time}&cuisine=${cuisine}&includeIngredients=${includeIngredients.join(",")}&excludeIngredients=${excludeIngredients.join(",")}`,
-                        )
-                    }
-                    className="border p-2"
-                >
-                    <option value="">Diet</option>
-                    <option value="vegetarian">Vegetarian</option>
-                    <option value="vegan">Vegan</option>
-                    <option value="gluten-free">Gluten Free</option>
-                </select>
+            {/* ✅ Diet */}
+            <div>
+                <p className="font-semibold mb-1">Dietary Preferences</p>
 
-                {/* Time */}
-                <input
-                    type="number"
-                    placeholder="Max time (min)"
-                    value={time}
-                    onChange={(e) =>
-                        navigate(
-                            `/recipes?q=${query}&diet=${diet}&time=${e.target.value}&cuisine=${cuisine}&includeIngredients=${includeIngredients.join(",")}&excludeIngredients=${excludeIngredients.join(",")}`,
-                        )
-                    }
-                    className="border p-2"
-                />
+                <div className="flex flex-wrap gap-2 mb-2">
+                    {filters.diet.map((item, index) => (
+                        <span
+                            key={index}
+                            className="px-3 py-1 bg-gray-200 rounded flex items-center gap-2"
+                        >
+                            {item}
+                            <button
+                                onClick={() => removeTag("diet", index)}
+                                className="text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </span>
+                    ))}
+                </div>
 
-                {/* Cuisine */}
+                <div className="flex gap-2">
+                    <input
+                        value={inputs.diet}
+                        onChange={(e) =>
+                            setInputs((prev) => ({
+                                ...prev,
+                                diet: e.target.value,
+                            }))
+                        }
+                        className="border p-2 flex-1"
+                        placeholder="Add diet"
+                    />
+                    <button
+                        onClick={() => addTag("diet")}
+                        className="bg-black text-white px-3 rounded"
+                    >
+                        Add
+                    </button>
+                </div>
+            </div>
+
+            {/* ✅ Include Ingredients */}
+            <div>
+                <p className="font-semibold mb-1">Include Ingredients</p>
+
+                <div className="flex flex-wrap gap-2 mb-2">
+                    {filters.includeIngredients.map((item, index) => (
+                        <span
+                            key={index}
+                            className="px-3 py-1 bg-gray-200 rounded flex items-center gap-2"
+                        >
+                            {item}
+                            <button
+                                onClick={() =>
+                                    removeTag("includeIngredients", index)
+                                }
+                                className="text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </span>
+                    ))}
+                </div>
+
+                <div className="flex gap-2">
+                    <input
+                        value={inputs.includeIngredients}
+                        onChange={(e) =>
+                            setInputs((prev) => ({
+                                ...prev,
+                                includeIngredients: e.target.value,
+                            }))
+                        }
+                        className="border p-2 flex-1"
+                        placeholder="Add ingredient"
+                    />
+                    <button
+                        onClick={() => addTag("includeIngredients")}
+                        className="bg-black text-white px-3 rounded"
+                    >
+                        Add
+                    </button>
+                </div>
+            </div>
+
+            {/* ✅ Exclude Ingredients */}
+            <div>
+                <p className="font-semibold mb-1">Avoid Ingredients</p>
+
+                <div className="flex flex-wrap gap-2 mb-2">
+                    {filters.excludeIngredients.map((item, index) => (
+                        <span
+                            key={index}
+                            className="px-3 py-1 bg-gray-200 rounded flex items-center gap-2"
+                        >
+                            {item}
+                            <button
+                                onClick={() =>
+                                    removeTag("excludeIngredients", index)
+                                }
+                                className="text-red-500"
+                            >
+                                ✕
+                            </button>
+                        </span>
+                    ))}
+                </div>
+
+                <div className="flex gap-2">
+                    <input
+                        value={inputs.excludeIngredients}
+                        onChange={(e) =>
+                            setInputs((prev) => ({
+                                ...prev,
+                                excludeIngredients: e.target.value,
+                            }))
+                        }
+                        className="border p-2 flex-1"
+                        placeholder="Avoid ingredient"
+                    />
+                    <button
+                        onClick={() => addTag("excludeIngredients")}
+                        className="bg-black text-white px-3 rounded"
+                    >
+                        Add
+                    </button>
+                </div>
+            </div>
+
+            {/* ✅ Cuisine */}
+            <div>
+                <p className="font-semibold mb-1">Cuisine</p>
                 <select
-                    value={cuisine}
-                    onChange={(e) =>
-                        navigate(
-                            `/recipes?q=${query}&diet=${diet}&time=${time}&cuisine=${e.target.value}&includeIngredients=${includeIngredients.join(",")}&excludeIngredients=${excludeIngredients.join(",")}`,
-                        )
-                    }
-                    className="border p-2"
+                    value={filters.cuisine}
+                    onChange={(e) => handleChange("cuisine", e.target.value)}
+                    className="border p-2 w-full"
                 >
-                    <option value="">Cuisine</option>
+                    <option value="">Select</option>
                     <option value="indian">Indian</option>
                     <option value="italian">Italian</option>
                     <option value="chinese">Chinese</option>
                 </select>
+            </div>
+
+            {/* ✅ Max Time */}
+            <div>
+                <p className="font-semibold mb-1">Max Time</p>
+                <input
+                    type="number"
+                    value={filters.maxTime}
+                    onChange={(e) => handleChange("maxTime", e.target.value)}
+                    className="border p-2 w-full"
+                    placeholder="Minutes"
+                />
             </div>
         </div>
     );
