@@ -29,8 +29,8 @@ app.use("/api/recipes", require("./routes/recipeRoutes"));
 app.use("/api/reviews", require("./routes/reviewRoutes"));
 
 // Server
-const PORT2 = process.env.PORT2 || 5000;
+const PORT = process.env.PORT || 5000;
 
-app.listen(PORT2, () => {
-    console.log(`Server running on PORT2 ${PORT2}`);
+app.listen(PORT, () => {
+    console.log(`Server running on PORT ${PORT}`);
 });
