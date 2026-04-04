@@ -1,28 +1,59 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { searchRecipes } from "../api/recipe";
+import Filters from "../components/Filters";
 
 const Recipes = () => {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
 
-    // 🔍 Query from URL
-    const query = searchParams.get("q");
+    // URL params
+    const query = searchParams.get("q") || "";
+    const diet = searchParams.get("diet") || "";
+    const time = searchParams.get("time") || "";
+    const cuisine = searchParams.get("cuisine") || "";
 
-    // 🔄 Local input (for typing)
+    const includeIngredients =
+        searchParams.get("includeIngredients")?.split(",").filter(Boolean) ||
+        [];
+
+    const excludeIngredients =
+        searchParams.get("excludeIngredients")?.split(",").filter(Boolean) ||
+        [];
+
+    //  STABLE VALUES (fix for useEffect)
+    const includeStr = useMemo(
+        () => includeIngredients.join(","),
+        [includeIngredients],
+    );
+
+    const excludeStr = useMemo(
+        () => excludeIngredients.join(","),
+        [excludeIngredients],
+    );
+
+    // Local input
     const [input, setInput] = useState("");
-
     const [recipes, setRecipes] = useState([]);
     const [loading, setLoading] = useState(false);
 
-    // ✅ Fetch recipes when URL query changes
+    // Fetch recipes
     useEffect(() => {
         if (!query) return;
 
         const fetchRecipes = async () => {
             try {
                 setLoading(true);
-                const res = await searchRecipes(query);
+
+                const res = await searchRecipes({
+                    q: query,
+                    diet,
+                    time,
+                    cuisine,
+                    includeIngredients,
+                    excludeIngredients,
+                });
+
                 setRecipes(res.data);
             } catch (error) {
                 console.error("Error fetching recipes:", error);
@@ -32,12 +63,11 @@ const Recipes = () => {
         };
 
         fetchRecipes();
-    }, [query]);
+    }, [query, diet, time, cuisine, includeStr, excludeStr]);
 
-    // 🔍 Handle search from this page
+    // Search handler
     const handleSearch = () => {
         if (!input.trim()) return;
-
         navigate(`/recipes?q=${input}`);
     };
 
@@ -48,7 +78,7 @@ const Recipes = () => {
                 {query ? `Results for "${query}"` : "Search Recipes"}
             </h2>
 
-            {/* 🔍 Search Bar */}
+            {/* Search Bar */}
             <div className="flex gap-2 mb-6">
                 <input
                     type="text"
@@ -65,15 +95,26 @@ const Recipes = () => {
                 </button>
             </div>
 
-            {/* ⏳ Loading */}
+            {/* Filters */}
+            <Filters
+                query={query}
+                diet={diet}
+                time={time}
+                cuisine={cuisine}
+                includeIngredients={includeIngredients}
+                excludeIngredients={excludeIngredients}
+                navigate={navigate}
+            />
+
+            {/* Loading */}
             {loading && <p>Loading...</p>}
 
-            {/* ❌ No results */}
+            {/* No results */}
             {!loading && recipes.length === 0 && query && (
                 <p>No recipes found.</p>
             )}
 
-            {/* 🍽️ Results */}
+            {/* Results */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {recipes.map((recipe) => (
                     <div

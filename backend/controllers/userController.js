@@ -16,6 +16,7 @@ exports.getProfile = async (req, res) => {
     } catch (error) {
         console.error("❌ PROFILE ERROR:", error.message);
         res.status(500).json({ message: "Server error" });
+        console.error(" ERROR:", error);
     }
 };
 
@@ -43,5 +44,6 @@ exports.updateProfile = async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({ message: "Server error" });
+        console.error(" ERROR:", error);
     }
 };
