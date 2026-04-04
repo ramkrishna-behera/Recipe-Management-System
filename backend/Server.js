@@ -13,8 +13,6 @@ dotenv.config();
 connectDB();
 
 const app = express();
-const isProduction = process.env.NODE_ENV === "production";
-const frontendDistPath = path.resolve(__dirname, "../frontend/dist");
 
 // Middleware
 app.use(express.json());
@@ -30,17 +28,9 @@ app.use("/api/user", require("./routes/userRoutes"));
 app.use("/api/recipes", require("./routes/recipeRoutes"));
 app.use("/api/reviews", require("./routes/reviewRoutes"));
 
-if (isProduction) {
-    app.use(express.static(frontendDistPath));
-
-    app.get(/^(?!\/api).*/, (req, res) => {
-        res.sendFile(path.join(frontendDistPath, "index.html"));
-    });
-}
-
 // Server
-const PORT = process.env.PORT || 5000;
+const PORT2 = process.env.PORT2 || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+app.listen(PORT2, () => {
+    console.log(`Server running on PORT2 ${PORT2}`);
 });
