@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -10,11 +10,11 @@ import {
 
 const Navbar = () => {
     const navigate = useNavigate();
-
     const [query, setQuery] = useState("");
 
-    const isLoggedIn = !!localStorage.getItem("token");
+    const token = localStorage.getItem("token");
     const user = JSON.parse(localStorage.getItem("user") || "null");
+    const isLoggedIn = !!token;
 
     const handleLogout = () => {
         localStorage.removeItem("token");
@@ -22,78 +22,95 @@ const Navbar = () => {
         navigate("/login");
     };
 
-    // 🔍 Handle search submit
     const handleSearch = (e) => {
         e.preventDefault();
-
         if (!query.trim()) return;
 
         navigate(`/recipes?q=${query}`);
-        setQuery(""); // optional reset
+        setQuery("");
     };
 
     return (
-        <nav className="w-full border-b bg-white px-6 py-4 flex items-center justify-between gap-4">
-            {/* Logo */}
-            <Link to="/" className="text-xl font-bold whitespace-nowrap">
-                🍽️ Recipe-App
-            </Link>
-
-            {/* 🔍 Search Bar (center) */}
-            <form
-                onSubmit={handleSearch}
-                className="flex flex-1 max-w-xl gap-2"
-            >
-                <input
-                    type="text"
-                    placeholder="Search recipes..."
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    className="border p-2 rounded w-full"
-                />
-                <Button type="submit">Search</Button>
-            </form>
-
-            {/* Navigation Links */}
-            <div className="flex items-center gap-6">
-                <Link to="/" className="text-gray-700 hover:text-black">
-                    Home
+        <nav className="w-full border-b bg-white px-6 py-2">
+            <div className="grid grid-cols-3 items-center">
+                {/* Left */}
+                <Link to="/" className="text-lg font-semibold">
+                    🍽️ Recipe-App
                 </Link>
-                <Link to="/about" className="text-gray-700 hover:text-black">
-                    About
-                </Link>
-            </div>
 
-            {/* Auth Section */}
-            <div className="relative">
-                {isLoggedIn ? (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="capitalize">
-                                {user?.name || "Profile"} ⌄
-                            </Button>
-                        </DropdownMenuTrigger>
+                {/* Center */}
+                <form
+                    onSubmit={handleSearch}
+                    className="flex items-center gap-2 justify-self-center w-[380px]"
+                >
+                    <input
+                        type="text"
+                        placeholder="Search recipes..."
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        className="w-full border rounded px-3 py-1.5 text-sm"
+                    />
+                    <Button type="submit" size="sm">
+                        Search
+                    </Button>
+                </form>
 
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                                <Link to="/profile">Profile</Link>
-                            </DropdownMenuItem>
+                {/* Right */}
+                <div className="flex items-center gap-5 justify-self-end">
+                    <Link
+                        to="/"
+                        className="text-sm text-gray-700 hover:text-black"
+                    >
+                        Home
+                    </Link>
+                    <Link
+                        to="/about"
+                        className="text-sm text-gray-700 hover:text-black"
+                    >
+                        About
+                    </Link>
 
-                            <DropdownMenuItem onClick={handleLogout}>
-                                Logout
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                ) : (
-                    <div className="flex gap-3">
-                        <Link to="/login">
-                            <Button variant="outline">Login</Button>
-                        </Link>
-                        <Link to="/signup">
-                            <Button>Sign Up</Button>
-                        </Link>
-                    </div>
-                )}
+                    {isLoggedIn ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="capitalize"
+                                >
+                                    {user?.name || "Profile"}
+                                </Button>
+                            </DropdownMenuTrigger>
+
+                            {/* 🔥 FIXED DROPDOWN */}
+                            <DropdownMenuContent
+                                align="end"
+                                className="bg-white border rounded-md shadow-md p-1 min-w-[140px]"
+                            >
+                                <DropdownMenuItem asChild>
+                                    <Link to="/profile" className="w-full">
+                                        Profile
+                                    </Link>
+                                </DropdownMenuItem>
+
+                                <DropdownMenuItem onClick={handleLogout}>
+                                    Logout
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : (
+                        <div className="flex gap-2">
+                            <Link to="/login">
+                                <Button variant="outline" size="sm">
+                                    Login
+                                </Button>
+                            </Link>
+                            <Link to="/signup">
+                                <Button size="sm">Sign Up</Button>
+                            </Link>
+                        </div>
+                    )}
+                </div>
             </div>
         </nav>
     );
